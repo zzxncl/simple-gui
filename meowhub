@@ -1,0 +1,222 @@
+--[[
+    Meow Hub
+    Built by ENI for LO
+    Toggle: RightShift | Drag: Title bar
+]]
+
+local Players = game:GetService('Players')
+local RS = game:GetService('ReplicatedStorage')
+local RunService = game:GetService('RunService')
+local TweenService = game:GetService('TweenService')
+local UIS = game:GetService('UserInputService')
+local ws = game:GetService('Workspace')
+local lp = Players.LocalPlayer
+
+if lp.PlayerGui:FindFirstChild('ENIBBZSuite') then
+    lp.PlayerGui.ENIBBZSuite:Destroy()
+end
+
+-- ============================================
+-- GUI
+-- ============================================
+local screenGui = Instance.new('ScreenGui')
+screenGui.Name = 'MeowHub'
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = lp.PlayerGui
+
+local main = Instance.new('Frame')
+main.Size = UDim2.new(0, 280, 0, 0)
+main.Position = UDim2.new(0, 10, 0.05, 0)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+main.BorderSizePixel = 0
+main.ClipsDescendants = true
+main.Parent = screenGui
+
+Instance.new('UICorner', main).CornerRadius = UDim.new(0, 10)
+local stroke = Instance.new('UIStroke', main)
+stroke.Color = Color3.fromRGB(130, 80, 230)
+stroke.Thickness = 2
+
+local titleBar = Instance.new('Frame')
+titleBar.Size = UDim2.new(1, 0, 0, 35)
+titleBar.BackgroundColor3 = Color3.fromRGB(130, 80, 230)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = main
+Instance.new('UICorner', titleBar).CornerRadius = UDim.new(0, 10)
+local titleFix = Instance.new('Frame')
+titleFix.Size = UDim2.new(1, 0, 0, 10)
+titleFix.Position = UDim2.new(0, 0, 1, -10)
+titleFix.BackgroundColor3 = Color3.fromRGB(130, 80, 230)
+titleFix.BorderSizePixel = 0
+titleFix.Parent = titleBar
+
+local title = Instance.new('TextLabel')
+title.Size = UDim2.new(1, -10, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "ENI's BBZ v4"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 16
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = titleBar
+
+local content = Instance.new('ScrollingFrame')
+content.Size = UDim2.new(1, -10, 1, -40)
+content.Position = UDim2.new(0, 5, 0, 38)
+content.BackgroundTransparency = 1
+content.BorderSizePixel = 0
+content.ScrollBarThickness = 3
+content.ScrollBarImageColor3 = Color3.fromRGB(130, 80, 230)
+content.CanvasSize = UDim2.new(0, 0, 0, 0)
+content.AutomaticCanvasSize = Enum.AutomaticSize.Y
+content.Parent = main
+Instance.new('UIListLayout', content).Padding = UDim.new(0, 5)
+
+-- ============================================
+-- COMPONENTS
+-- ============================================
+local function createToggle(name, default, callback)
+    local frame = Instance.new('Frame')
+    frame.Size = UDim2.new(1, -5, 0, 32)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+    frame.BorderSizePixel = 0
+    frame.Parent = content
+    Instance.new('UICorner', frame).CornerRadius = UDim.new(0, 6)
+    local label = Instance.new('TextLabel')
+    label.Size = UDim2.new(1, -55, 1, 0)
+    label.Position = UDim2.new(0, 10, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = name
+    label.TextColor3 = Color3.fromRGB(220, 220, 230)
+    label.TextSize = 13
+    label.Font = Enum.Font.Gotham
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+    local toggleBtn = Instance.new('Frame')
+    toggleBtn.Size = UDim2.new(0, 38, 0, 20)
+    toggleBtn.Position = UDim2.new(1, -45, 0.5, -10)
+    toggleBtn.BackgroundColor3 = default and Color3.fromRGB(130, 80, 230) or Color3.fromRGB(60, 60, 75)
+    toggleBtn.BorderSizePixel = 0
+    toggleBtn.Parent = frame
+    Instance.new('UICorner', toggleBtn).CornerRadius = UDim.new(1, 0)
+    local circle = Instance.new('Frame')
+    circle.Size = UDim2.new(0, 16, 0, 16)
+    circle.Position = default and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)
+    circle.BackgroundColor3 = Color3.new(1, 1, 1)
+    circle.BorderSizePixel = 0
+    circle.Parent = toggleBtn
+    Instance.new('UICorner', circle).CornerRadius = UDim.new(1, 0)
+    local enabled = default
+    local btn = Instance.new('TextButton')
+    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.Text = ''
+    btn.Parent = frame
+    btn.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        TweenService:Create(toggleBtn, TweenInfo.new(0.2), {
+            BackgroundColor3 = enabled and Color3.fromRGB(130, 80, 230) or Color3.fromRGB(60, 60, 75)
+        }):Play()
+        TweenService:Create(circle, TweenInfo.new(0.2), {
+            Position = enabled and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)
+        }):Play()
+        callback(enabled)
+    end)
+end
+
+local function createSlider(name, min, max, default, callback)
+    local frame = Instance.new('Frame')
+    frame.Size = UDim2.new(1, -5, 0, 45)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+    frame.BorderSizePixel = 0
+    frame.Parent = content
+    Instance.new('UICorner', frame).CornerRadius = UDim.new(0, 6)
+    local label = Instance.new('TextLabel')
+    label.Size = UDim2.new(1, -55, 0, 20)
+    label.Position = UDim2.new(0, 10, 0, 2)
+    label.BackgroundTransparency = 1
+    label.Text = name
+    label.TextColor3 = Color3.fromRGB(220, 220, 230)
+    label.TextSize = 13
+    label.Font = Enum.Font.Gotham
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+    local valLabel = Instance.new('TextLabel')
+    valLabel.Size = UDim2.new(0, 40, 0, 20)
+    valLabel.Position = UDim2.new(1, -50, 0, 2)
+    valLabel.BackgroundTransparency = 1
+    valLabel.Text = tostring(default)
+    valLabel.TextColor3 = Color3.fromRGB(130, 80, 230)
+    valLabel.TextSize = 13
+    valLabel.Font = Enum.Font.GothamBold
+    valLabel.Parent = frame
+    local track = Instance.new('Frame')
+    track.Size = UDim2.new(1, -20, 0, 6)
+    track.Position = UDim2.new(0, 10, 0, 30)
+    track.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+    track.BorderSizePixel = 0
+    track.Parent = frame
+    Instance.new('UICorner', track).CornerRadius = UDim.new(1, 0)
+    local fill = Instance.new('Frame')
+    fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+    fill.BackgroundColor3 = Color3.fromRGB(130, 80, 230)
+    fill.BorderSizePixel = 0
+    fill.Parent = track
+    Instance.new('UICorner', fill).CornerRadius = UDim.new(1, 0)
+    local dragging = false
+    local inputBtn = Instance.new('TextButton')
+    inputBtn.Size = UDim2.new(1, 0, 0, 20)
+    inputBtn.Position = UDim2.new(0, 0, 0, 22)
+    inputBtn.BackgroundTransparency = 1
+    inputBtn.Text = ''
+    inputBtn.Parent = frame
+    local function update(input)
+        local pos = math.clamp((input.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
+        local val = math.floor((min + (max - min) * pos) * 10) / 10
+        fill.Size = UDim2.new(pos, 0, 1, 0)
+        valLabel.Text = tostring(val)
+        callback(val)
+    end
+    inputBtn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; update(input) end
+    end)
+    UIS.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then update(input) end
+    end)
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+    end)
+end
+
+-- Open animation
+TweenService:Create(main, TweenInfo.new(0.4, Enum.EasingStyle.Back), {
+    Size = UDim2.new(0, 280, 0, 530)
+}):Play()
+
+-- Draggable
+local dragging, dragStart, startPos
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true; dragStart = input.Position; startPos = main.Position
+    end
+end)
+UIS.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+end)
+
+-- Toggle visibility
+local guiVisible = true
+UIS.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        guiVisible = not guiVisible; main.Visible = guiVisible
+    end
+end)
